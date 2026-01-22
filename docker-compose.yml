@@ -1,0 +1,39 @@
+services:
+
+  postgis_db:
+    image: postgis/postgis:16-3.4
+    container_name: postgis_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: geo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - geo_pgdata:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgis_db
+
+  app:
+    build: .
+    container_name: geo-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgis_db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgis_db:5432/geo_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+
+volumes:
+  geo_pgdata:
