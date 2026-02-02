@@ -6,6 +6,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import jakarta.transaction.Transactional;
 
+import java.util.List;
+
 @Repository
 public interface UserLocationRepository extends JpaRepository<UserLocation, Long> {
 
@@ -30,4 +32,18 @@ public interface UserLocationRepository extends JpaRepository<UserLocation, Long
     """, nativeQuery = true)
     Boolean isUserInsideFence(@Param("userId") Long userId,
                               @Param("fenceId") Long fenceId);
+
+    @Query(value = """
+    SELECT user_id, ST_AsText(location)
+    FROM user_locations
+""", nativeQuery = true)
+    List<Object[]> findAllAsText();
+
+    @Query(value = """
+    SELECT user_id, ST_AsText(location)
+    FROM user_locations
+    WHERE user_id = :id
+""", nativeQuery = true)
+    Object findByUserIdAsText(@Param("id") Long id);
+
 }

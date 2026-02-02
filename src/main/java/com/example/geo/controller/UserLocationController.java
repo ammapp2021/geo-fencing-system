@@ -2,12 +2,9 @@ package com.example.geo.controller;
 
 import com.example.geo.dto.UserFenceStatusDTO;
 import com.example.geo.dto.UserLocationDTO;
-import com.example.geo.model.UserLocation;
 import com.example.geo.service.UserLocationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/location")
@@ -29,15 +26,25 @@ public class UserLocationController {
         }
     }
 
-    /*@GetMapping("/all")
-    public ResponseEntity<List<UserLocation>> getAll() {
+    @GetMapping("/all")
+    public ResponseEntity<?> getAll() {
         return ResponseEntity.ok(service.getAll());
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserLocation> getById(@PathVariable Long userId) {
+    public ResponseEntity<?> getById(@PathVariable Long userId) {
         return ResponseEntity.ok(service.getByUserId(userId));
-    }*/
+    }
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<?> delete(@PathVariable Long userId) {
+        try {
+            service.deleteByUserId(userId);
+            return ResponseEntity.ok("User location deleted successfully");
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
 
     @GetMapping("/check/{userId}/{fenceId}")
     public ResponseEntity<Object> checkInside(@PathVariable Long userId, @PathVariable Long fenceId) {

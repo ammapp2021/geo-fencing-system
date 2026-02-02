@@ -5,7 +5,7 @@ import com.example.geo.dto.UserLocationDTO;
 import com.example.geo.model.UserLocation;
 import com.example.geo.repository.GeoFenceRepository;
 import com.example.geo.repository.UserLocationRepository;
-import com.example.geo.service.UserLocationService;
+import com.example.geo.response.UserLocationResponseDTO;
 import org.locationtech.jts.io.WKTReader;
 import org.springframework.stereotype.Service;
 
@@ -37,15 +37,36 @@ public class UserLocationServiceImpl implements UserLocationService {
         }
     }
 
-    /*@Override
-    public List<UserLocation> getAll() {
-        return userRepository.findAll();
+    @Override
+    public List<UserLocationResponseDTO> getAll() {
+        return userRepository.findAllAsText()
+                .stream()
+                .map(r -> new UserLocationResponseDTO(
+                        ((Number) r[0]).longValue(),
+                        (String) r[1]
+                ))
+                .toList();
     }
 
     @Override
-    public UserLocation getByUserId(Long userId) {
-        return userRepository.findById(userId).orElse(null);
-    }*/
+    public UserLocationResponseDTO getByUserId(Long userId) {
+        Object r = userRepository.findByUserIdAsText(userId);
+        if (r == null) return null;
+
+        Object[] row = (Object[]) r;
+        return new UserLocationResponseDTO(
+                ((Number) row[0]).longValue(),
+                (String) row[1]
+        );
+    }
+    @Override
+    public void deleteByUserId(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new RuntimeException("UserId does not exist");
+        }
+        userRepository.deleteById(userId);
+    }
+
 
     @Override
     public UserFenceStatusDTO checkInsideFence(Long userId, Long fenceId) {
